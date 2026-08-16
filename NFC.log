@@ -5,3 +5,31 @@
 [2026-08-15 21:29:42] [INFO] ip: 192.168.100.5 | name: NotaFisicaCollezione._http._tcp.local.
 [2026-08-15 21:30:45] [INFO] Abriendo album theblackparade | Ruta: D:\Albums\The Black Parade.aimppl4
 [2026-08-15 21:31:02] [INFO] Cerrando Puertos y Servicios
+[2026-08-16 01:46:23] [WARN] El script se debe correr con argumentos (ej. -lan)
+[2026-08-16 01:52:11] [WARN] El script se debe correr con argumentos (ej. -lan)
+[2026-08-16 01:52:20] [WARN] El script se debe correr con argumentos (ej. -lan)
+[2026-08-16 01:53:08] [WARN] El script se debe correr con argumentos (ej. -lan)
+[2026-08-16 01:55:01] [WARN] El script se debe correr con argumentos (ej. -lan)
+[2026-08-16 01:55:01] [DEBUG] ['C:\\Users\\Quecawuay\\Scripts\\Not-a-Fisica-Collezione\\Not a Fisica Collezione.pyw']
+[2026-08-16 01:55:26] [WARN] El script se debe correr con argumentos (ej. -lan)
+[2026-08-16 01:55:26] [DEBUG] ['C:\\Users\\Quecawuay\\Scripts\\Not-a-Fisica-Collezione\\Not a Fisica Collezione.pyw']
+[2026-08-16 01:57:31] [WARN] Argumento Invalido!
+[2026-08-16 02:03:21] [WARN] El script se debe correr con argumentos (ej. -lan)
+[2026-08-16 02:03:21] [DEBUG] ['C:\\Users\\Quecawuay\\Scripts\\Not-a-Fisica-Collezione\\Not a Fisica Collezione.pyw']
+[2026-08-16 02:06:59] [INFO] Servicio Registrado:
+[2026-08-16 02:06:59] [INFO] ip: 192.168.100.5 | name: NotaFisicaCollezione._http._tcp.local.
+[2026-08-16 02:06:59] [INFO] Escuchando en el puerto: 5000
+[2026-08-16 02:07:05] [INFO] Cerrando Puertos y Servicios
+[2026-08-16 02:07:37] [INFO] Servicio Registrado:
+[2026-08-16 02:07:37] [INFO] ip: 192.168.100.5 | name: NotaFisicaCollezione._http._tcp.local.
+[2026-08-16 02:07:37] [INFO] Escuchando en el puerto: 5000
+[2026-08-16 02:07:50] [INFO] Cerrando Puertos y Servicios
+[2026-08-16 02:08:24] [INFO] Servicio Registrado:
+[2026-08-16 02:08:24] [INFO] ip: 192.168.100.5 | name: NotaFisicaCollezione._http._tcp.local.
+[2026-08-16 02:08:24] [INFO] Escuchando en el puerto: 5000
+[2026-08-16 02:08:32] [INFO] Cerrando Puertos y Servicios
+[2026-08-16 02:13:16] [INFO] Servicio Registrado:
+[2026-08-16 02:13:16] [INFO] ip: 192.168.100.5 | name: NotaFisicaCollezione._http._tcp.local.
+[2026-08-16 02:13:16] [INFO] Escuchando en el puerto: 5000
+[2026-08-16 02:14:01] [INFO] Abriendo album americanidiot | Ruta: D:\Albums\American Idiot.aimppl4
+[2026-08-16 02:14:17] [INFO] Cerrando Puertos y Servicios
