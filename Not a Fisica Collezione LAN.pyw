@@ -1,24 +1,14 @@
 import subprocess
-from flask import Flask, request
-import socket
-import logging
-import threading
-import atexit
 import os
 import signal
 import time
 import pyaimp
 import pystray
 import sys
+from bin import lan_protocol
 from PIL import Image
-# from time import sleep
 from pathlib import Path
-from zeroconf import Zeroconf, ServiceInfo
 from datetime import datetime
-
-logging.getLogger('werkzeug').disabled = True
-
-atexit.register(lambda: os._exit(0))
 
 albums = {
     "riot":r"D:\Albums\Riot!.aimppl4", # Paramore - Riot!
@@ -43,16 +33,13 @@ aimp = r"C:\Program Files\AIMP\AIMP.exe"
 ruta_imagen = ruta_script / "res" / "img" / "icon.png"
 ruta_log = ruta_script / "NFC.log"
 
-port = 5000
-
-
 # ================================= DEFAULTS =================================
 data = "type:value"
 album = r"D:\Music\g"
 playlist = r"D:\f"
-network_state = "desconectado"
 # ============================================================================
 
+# ======================== LOG ========================
 def log(log_type, message):
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     new_entry = f"[{timestamp}] [{log_type}] {message}\n"
@@ -70,8 +57,18 @@ def log(log_type, message):
 
     with open(ruta_log, "w", encoding="utf-8") as log_file:
         log_file.writelines(lines)
+# =====================================================
 
+# ============== ARGUMENTOS =================
+if len(sys.argv) < 2:
+    log("WARN", "El script se debe correr con argumentos (ej. --lan)")
+    sys.exit(0)
+else:
+    args = sys.argv[1]
 
+# ===========================================
+
+# =================== DATA PROCESS ====================
 def data_process(data):
     global albums
     global playlists
@@ -122,84 +119,48 @@ def data_process(data):
         pass
     except Exception as e:
         log("ERROR", e)
-
-NotFisicaCollezioneWeb = Flask(__name__) # Crear Objeto del servidor local
-@NotFisicaCollezioneWeb.route('/nfc', methods=['POST']) # Definir nombre del endpoint y metodo POST para solo recibir
-
-def data_receive():
-    received_data = request.get_data(as_text=True)
-    data_process(received_data)
-    return f"OK {received_data}", 200
-
-def buscar_ip():
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM) # Se define el modo de la busqueda de ip, simulando un ping, AF_INET es para usar IPv4 SOCK_DGRAM es para enviar por paquetes, eso permite simular sin usar una conexion real
-    try:
-        s.connect(('8.8.8.8', 80))
-        ip_local = s.getsockname()[0]
-    except Exception:
-        ip_local = '127.0.0.1'
-    finally:
-        s.close()
-    return ip_local
-
-ip = buscar_ip()
-
-def get_ip_state(item):
-    global ip, network_state
-
-    if ip == "127.0.0.1":
-        return "❌ Desconectado"
-    else:
-        return f"✔ {ip}"
-
+# =====================================================
 
 # ================================= SETUP TRAY ===============================
 try:
     img = Image.open(ruta_imagen)
-except Exception:
-    log("ERROR", f"Error al abrir el recurso de Imagen! Excepcion: {Exception}")
-    sys.exit(f"Error al abrir el recurso de Imagen! Excepcion: {Exception}")
+except Exception as e:
+    log("ERROR", f"Error al abrir el recurso de Imagen! Excepcion: {e}")
+    sys.exit(f"Error al abrir el recurso de Imagen! Excepcion: {e}")
 
-
-# =============================== ZEROCONF ===================================
-service_type = "_http._tcp.local."
-service_name = "NotaFisicaCollezione." + service_type
-ip_list = [socket.inet_aton(ip)] # Array de Bytes
-
-# === Info del Servicio ===
-if ip != "127.0.0.1":
-    mDNSinfo = ServiceInfo(
-        type_=service_type,
-        name=service_name,
-        addresses=ip_list,
-        port=port,
-        properties={},
-    )
-
-    zc = Zeroconf() # Iniciar zeroconf
-# =========================
-# =============================================================================
-
+# == LAN ==
+if args == "-lan":
+    lan_protocol.setup(log, data_process)
+# =========
 
 # ========================= EXIT ==============================================
 def exit(icon, item):
     icon.stop()
-    log("INFO", "Cerrando Puertos y Servicios")
-    zc.unregister_service(mDNSinfo)
-    zc.close()
+
+    # == LAN ==
+    if args == "-lan":
+        lan_protocol.close_zc(log)
+    # =========
+
     os.kill(os.getpid(), signal.SIGINT)
     sys.exit(0)
 
 # =============================================================================
 
+# == LAN ==
+if args == "-lan":
+    ip_lbl = pystray.MenuItem(lan_protocol.get_ip_state, None, enabled=False) # LAN
+# =========
 
-ip_lbl = pystray.MenuItem(get_ip_state, None, enabled=False)
 exit_btn = pystray.MenuItem("Salir", exit)
 
-tray_menu = (
-    ip_lbl,
-    exit_btn
-)
+# == CREAR UNO DIFERENTE POR CADA ARGUMENTO ==
+if args == "-lan":
+    tray_menu = (
+        ip_lbl,
+        exit_btn
+    )
+# ============================================
 
 tray = pystray.Icon(
     "Not A Fisica Collezione",
@@ -209,23 +170,6 @@ tray = pystray.Icon(
 )
 
 # ============================================================================
-
-if ip != '127.0.0.1':
-    zc.register_service(mDNSinfo) # Registrar servicio en la red
-    log("INFO", "Servicio Registrado:")
-    log("INFO", f"ip: {ip} | name: {service_name}")
-
-def iniciar_server():
-    NotFisicaCollezioneWeb.run(host = ip, port = port, debug=False, use_reloader=False, threaded=False)
-    log("INFO", f"Escuchando en el puerto: {port}")
-
-server_thread = threading.Thread(target=iniciar_server, daemon=True)
-
-if ip != '127.0.0.1':
-    try:
-        server_thread.start()
-    except Exception:
-        log("ERROR", Exception)
 
 tray.run()
 
