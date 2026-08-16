@@ -1,3 +1,4 @@
+# Deprecated
 from ppadb.client import Client as AdbClient
 import threading
 import queue
